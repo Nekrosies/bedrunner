@@ -1,0 +1,21 @@
+{
+  "name": "andriod_hack",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "frida": "^17.9.1",
+    "frida-java-bridge": "^7.0.13"
+  },
+  "scripts": {
+    "build": "frida-compile agent/index_sensor.ts -o _agent_sensor.js && frida-compile agent/index_gps.ts -o _agent_gps.js",
+    "start": "node host/index.ts"
+  },
+  "devDependencies": {
+    "@types/frida-gum": "^19.0.2",
+    "@types/node": "^25.5.0",
+    "frida-compile": "^19.0.5",
+    "typescript": "^6.0.2"
+  }
+}

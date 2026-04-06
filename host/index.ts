@@ -8,14 +8,7 @@ async function run() {
         console.log("[+] 设备连接成功");
         async function sensorHook()
         {
-            const packageName = "com.codoon.gps";
-            const application = await device.enumerateApplications();
-            const target = application.find(app => app.identifier === packageName);
-            console.log(target);
-            if (target.pid === 0){
-                throw new Error("目标进程未启动");
-            }
-            const session = await device.attach(target.pid);
+            const session = await device.attach("android.hardware.sensors@1.0-service");
             const source = fs.readFileSync(path.join(import.meta.dirname, '../_agent_sensor.js'), 'utf8');
             const script = await session.createScript(source);
             script.message.connect((message) => {

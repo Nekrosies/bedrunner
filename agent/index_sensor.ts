@@ -4,96 +4,111 @@ import { SensorDataGenerator } from "./SensorDataGenerator";
 SensorDataGenerator.instance.init();
 
 function main() {
-    Java.perform(() => {
-        console.log("[*] 开始hook传感器相关函数...");
+    const pollAddr = Process.findModuleByName("sensors.default.so").base.add(0x01E00);
+    Interceptor.attach(pollAddr, {
+        onEnter: function (args) {
+            // args[1] 是 sensors_event_t 数组的起始地址
+            this.eventArray = args[1];
+        },
+        onLeave: function (retval) {
+            const count = retval.toInt32();
+            if (count <= 0) return;
 
-        // 获取传感器事件队列类
-        const SensorEventQueue = Java.use("android.hardware.SystemSensorManager$SensorEventQueue");
+            // 遍历每一个被填充的传感器事件
+            for (let i = 0; i < count; i++) {
+                // 每个结构体 104 字节
+                const currentEventPtr = this.eventArray.add(i * 104);
+                
+                // 读取传感器类型 (Offset 0x08)
+                const type = currentEventPtr.add(8).readInt();
 
-        // Hook 调度传感器事件的方法
-        // 方法签名：dispatchSensorEvent(int handle, float[] values, int accuracy, long timestamp)
-        SensorEventQueue.dispatchSensorEvent.implementation = function (
-            handle: number,
-            values: number[],
-            accuracy: number,
-            timestamp: number
-        ) {
-            switch (handle){
-                case 0: {
-                    const newValues = SensorDataGenerator.instance.getAccelerometer();
-                    values[0] = newValues[0];
-                    values[1] = newValues[1];
-                    values[2] = newValues[2];
-                    break;
+                // 示例：劫持加速度计 (Type 1)
+                if (type === 1) { 
+                    // 强制修改数据为固定值 (Offset 0x18, 0x1C, 0x20)
+                    currentEventPtr.add(0x18).writeFloat(0.123); // X
+                    currentEventPtr.add(0x1C).writeFloat(9.806); // Y
+                    currentEventPtr.add(0x20).writeFloat(0.456); // Z
+                    // console.log("[*] Hijacked Accelerometer data");
                 }
-                case 1: {
-                    const newValues = SensorDataGenerator.instance.getLinearAcceleration();
-                    values[0] = newValues[0];
-                    values[1] = newValues[1];
-                    values[2] = newValues[2];
-                    break;
+                
+                // 示例：劫持磁场传感器 (Type 2)
+                if (type === 2) {
+                    currentEventPtr.add(0x18).writeFloat(10.0);
                 }
-                case 2: {
-                    const newValues = SensorDataGenerator.instance.getMagneticField();
-                    values[0] = newValues[0];
-                    values[1] = newValues[1];
-                    values[2] = newValues[2];
-                    break;
+
+                // 示例：劫持陀螺仪 (Type 4)
+                if (type === 4) {
+                    currentEventPtr.add(0x18).writeFloat(0.0);
+                    currentEventPtr.add(0x1C).writeFloat(0.0);
+                    currentEventPtr.add(0x20).writeFloat(0.0);
                 }
-                case 3: {
-                    const newValues = SensorDataGenerator.instance.getOrientation();
-                    values[0] = newValues[0];
-                    values[1] = newValues[1];
-                    values[2] = newValues[2];
-                    break;
+                switch (type){
+                    case 1: {
+                        const newValues = SensorDataGenerator.instance.getAccelerometer();
+                        currentEventPtr.add(0x18).writeFloat(newValues[0]);
+                        currentEventPtr.add(0x1C).writeFloat(newValues[1]);
+                        currentEventPtr.add(0x20).writeFloat(newValues[2]);
+                        break;
+                    }
+                    case 10: {
+                        const newValues = SensorDataGenerator.instance.getLinearAcceleration();
+                        currentEventPtr.add(0x18).writeFloat(newValues[0]);
+                        currentEventPtr.add(0x1C).writeFloat(newValues[1]);
+                        currentEventPtr.add(0x20).writeFloat(newValues[2]);
+                        break;
+                    }
+                    case 2: {
+                        const newValues = SensorDataGenerator.instance.getMagneticField();
+                        currentEventPtr.add(0x18).writeFloat(newValues[0]);
+                        currentEventPtr.add(0x1C).writeFloat(newValues[1]);
+                        currentEventPtr.add(0x20).writeFloat(newValues[2]);
+                        break;
+                    }
+                    case 3: {
+                        const newValues = SensorDataGenerator.instance.getOrientation();
+                        currentEventPtr.add(0x18).writeFloat(newValues[0]);
+                        currentEventPtr.add(0x1C).writeFloat(newValues[1]);
+                        currentEventPtr.add(0x20).writeFloat(newValues[2]);
+                        break;
+                    }
+                    case 4: {
+                        const newValues = SensorDataGenerator.instance.getGyroscope();
+                        currentEventPtr.add(0x18).writeFloat(newValues[0]);
+                        currentEventPtr.add(0x1C).writeFloat(newValues[1]);
+                        currentEventPtr.add(0x20).writeFloat(newValues[2]);
+                        break;
+                    }
+                    case 9: {
+                        const newValues = SensorDataGenerator.instance.getGravity();
+                        currentEventPtr.add(0x18).writeFloat(newValues[0]);
+                        currentEventPtr.add(0x1C).writeFloat(newValues[1]);
+                        currentEventPtr.add(0x20).writeFloat(newValues[2]);
+                        break;
+                    }
+                    case 15: {
+                        const newValues = SensorDataGenerator.instance.getGameRotationVector();
+                        currentEventPtr.add(0x18).writeFloat(newValues[0]);
+                        currentEventPtr.add(0x1C).writeFloat(newValues[1]);
+                        currentEventPtr.add(0x20).writeFloat(newValues[2]);
+                        currentEventPtr.add(0x24).writeFloat(newValues[3]);
+                        currentEventPtr.add(0x28).writeFloat(newValues[4]);
+ 
+                        break;
+                    }
+                    case 11: {
+                        const newValues = SensorDataGenerator.instance.getRotationVector();
+                        currentEventPtr.add(0x18).writeFloat(newValues[0]);
+                        currentEventPtr.add(0x1C).writeFloat(newValues[1]);
+                        currentEventPtr.add(0x20).writeFloat(newValues[2]);
+                        currentEventPtr.add(0x24).writeFloat(newValues[3]);
+                        currentEventPtr.add(0x28).writeFloat(newValues[4]);
+                        break;
+                    }
+                    default:
+                        break;
                 }
-                case 5: {
-                    const newValues = SensorDataGenerator.instance.getGyroscope();
-                    values[0] = newValues[0];
-                    values[1] = newValues[1];
-                    values[2] = newValues[2];
-                    break;
-                }
-                case 4: {
-                    const newValues = SensorDataGenerator.instance.getGravity();
-                    values[0] = newValues[0];
-                    values[1] = newValues[1];
-                    values[2] = newValues[2];
-                    break;
-                }
-                case 1600610674: {
-                    const newValues = SensorDataGenerator.instance.getGameRotationVector();
-                    values[0] = newValues[0];
-                    values[1] = newValues[1];
-                    values[2] = newValues[2];
-                    values[3] = newValues[3];
-                    break;
-                }
-                case 1601335158: {
-                    const newValues = SensorDataGenerator.instance.getRotationVector();
-                    values[0] = newValues[0];
-                    values[1] = newValues[1];
-                    values[2] = newValues[2];
-                    values[3] = newValues[3];
-                    values[4] = newValues[4];
-                    break;
-                }
-                case 1601794162: {
-                    const newValues = SensorDataGenerator.instance.getOrientation();
-                    values[0] = newValues[0];
-                    values[1] = newValues[1];
-                    values[2] = newValues[2];
-                    break;
-                }
-                default:
-                    break;
             }
-
-            // 调用原方法并将修改后的 values 传回系统
-            return this.dispatchSensorEvent(handle, values, accuracy, timestamp);
-        };
-
-        console.log("[+] Hook 成功，目标进程传感器已劫持。");
+        }
     });
 }
 

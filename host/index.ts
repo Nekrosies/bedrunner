@@ -35,7 +35,7 @@ async function run() {
             await script.load();
             console.log("[*] gps hook脚本已注入到system_server。");
         }
-        // sensorHook();
+        sensorHook();
         gpsHook();
     } catch (e) {
         console.error(`[!] 错误: ${e.message}`);

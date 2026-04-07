@@ -15,7 +15,13 @@ export class SensorDataGenerator {
     /** ---------------------------------------------------------- */
 
     private startTime: number;
-    public cadence = 400;
+    
+    /**
+     * 每分钟的步数，请不要填写过大的数值，因为应用的回报率一般在5Hz，即200ms，过快会导致每个采样点相同，频率反而降低
+     */
+    public stepPerMinute = 130;
+
+    private cadence = 60000 / this.stepPerMinute;
 
     public init(): void {
         console.log("[+] 传感器生成器初始化中……");

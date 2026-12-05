@@ -1,0 +1,13 @@
+# 依赖
+node_modules/
+
+# 构建产物
+_agent_*.js
+
+# 本地工具：frida-server 体积超过 GitHub 单文件限制，使用 download-frida-server.bat 下载
+frida-server
+frida-server-*.xz
+
+# 本地配置
+.env
+*.log

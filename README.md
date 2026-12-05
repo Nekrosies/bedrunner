@@ -116,6 +116,22 @@ C:\leidian\LDPlayer9\adb.exe shell "su -c 'killall frida-server'"
    run.bat
    ```
 
+## 自定义步频
+
+步频在 `agent/SensorDataGenerator.ts` 的 `stepPerMinute` 中配置，单位为「步/分钟」，默认 `130`：
+
+```ts
+public stepPerMinute = 130;
+```
+
+- 不要填过大的数值：应用读取传感器的回报率通常为 5Hz（约 200ms 一次），步频过高会导致每个采样点的数值相同，实际频率反而下降。
+- 修改后重新编译并注入：
+
+  ```bat
+  build.bat
+  run.bat
+  ```
+
 ## 命令说明
 
 ```bat

@@ -72,12 +72,14 @@ run-frida.bat   :: 启动 frida-server（每次模拟器启动后执行一次）
 run.bat         :: 注入传感器 + GPS，保持窗口不要关闭
 ```
 
-如果修改过 `agent/*.ts`，先重新编译再运行：
+如果修改过 `agent/*.ts`（包括 `pathPoint.json` 和步频），**必须先重新编译再注入**：
 
 ```bat
 build.bat
 run.bat
 ```
+
+> 只重启 `run.bat` 不会生效：注入的是编译后的 `_agent_*.js`，不重新 `build.bat` 就还是旧逻辑。
 
 停止注入：在 `run.bat` 窗口按 `Ctrl+C`，或直接关闭该窗口。
 
@@ -109,7 +111,7 @@ C:\leidian\LDPlayer9\adb.exe shell "su -c 'killall frida-server'"
    - 至少需要 2 个点；路线是闭环，最后一个点会自动连回第一个点。
    - 默认一圈耗时约 2 分 45 秒（`maxTime`），可在 `agent/GPSDataGenerator.ts` 中调整。
 
-4. 修改后重新编译并注入：
+4. **修改后必须重新编译并注入**（只重启 `run.bat` 不会生效）：
 
    ```bat
    build.bat
@@ -125,7 +127,7 @@ public stepPerMinute = 130;
 ```
 
 - 不要填过大的数值：应用读取传感器的回报率通常为 5Hz（约 200ms 一次），步频过高会导致每个采样点的数值相同，实际频率反而下降。
-- 修改后重新编译并注入：
+- **修改后必须重新编译才会生效**（只重启 `run.bat` 不会生效）：
 
   ```bat
   build.bat

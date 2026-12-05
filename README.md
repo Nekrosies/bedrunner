@@ -2,6 +2,8 @@
 
 通过 Frida 向 Android 系统进程注入脚本，伪造传感器数据与 GPS 位置。
 
+> **本项目强绑定雷电模拟器 9（x86_64）**：`__handlers__` 中的 `libc.so`、`libnetutils.so` 处理脚本是针对雷电模拟器自带的 so 编写的，其它模拟器或真机不保证可用。
+
 ## 工作原理
 
 - `agent/index_sensor.ts`：注入 `android.hardware.sensors@1.0-service`，在 Native 层伪造传感器数据。
@@ -11,17 +13,36 @@
 ## 环境要求
 
 - Node.js 18+
-- Android 模拟器或真机（需 root），本项目默认使用雷电模拟器 9（x86_64）
+- **雷电模拟器 9（x86_64）**，并已开启 **ADB 调试** 和 **ROOT 权限**
 - 解压 `.xz` 需要 7-Zip 或 Python 3（Windows 自带的 `tar` 在部分版本不支持 `.xz`）
 
-## 首次使用
+## 首次部署
 
-```bat
-npm install
-copy .env.example .env
-```
+1. 打开雷电模拟器 → 设置 → 其他设置，开启 **ROOT 权限** 和 **ADB 调试**，然后重启模拟器。
+2. 安装依赖并生成本地配置：
 
-按实际情况修改 `.env` 中的 `ADB_DIR`（adb 所在目录）。
+   ```bat
+   npm install
+   copy .env.example .env
+   ```
+
+   按实际情况修改 `.env` 中的 `ADB_DIR`（adb 所在目录）。
+3. 确认 adb 能连上设备（把路径换成你的 `ADB_DIR`）：
+
+   ```bat
+   set "ADB_DIR=C:\leidian\LDPlayer9"
+   "%ADB_DIR%\adb.exe" devices
+   ```
+
+4. 下载 frida-server（见下一节）。
+
+5. 推送并授权 frida-server：
+
+   ```bat
+   inject_frida.bat
+   ```
+
+   该脚本通过 `su` 执行 `chmod 755`，因此模拟器必须已开启 ROOT。
 
 ### 下载 frida-server
 
@@ -53,5 +74,5 @@ run.bat          :: 运行 host，注入脚本
 
 ## 说明
 
+- 仅提供 `android-x86_64` 的部署流程；雷电模拟器 9 为 x86_64，直接使用默认参数即可。
 - `frida-server`、`node_modules/`、`_agent_*.js`、`.env` 均已加入 `.gitignore`。
-- 固件/模拟器架构不是 x86_64 时，请用 `-Arch` 选择对应资源（如 `android-arm64`）。

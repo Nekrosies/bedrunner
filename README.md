@@ -33,9 +33,7 @@
    set "ADB_DIR=C:\leidian\LDPlayer9"
    "%ADB_DIR%\adb.exe" devices
    ```
-
 4. 下载 frida-server（见下一节）。
-
 5. 推送并授权 frida-server：
 
    ```bat
@@ -63,13 +61,39 @@ download-frida-server.bat
 .\download-frida-server.ps1 -Version 17.9.1 -Arch android-x86_64 -Destination .\frida-server -Force
 ```
 
-## 构建与运行
+## 日常使用
+
+雷电模拟器每次启动后，frida-server 都需要重新启动。正常使用流程：
+
+```bat
+run-frida.bat   :: 启动 frida-server（每次模拟器启动后执行一次）
+run.bat         :: 注入传感器 + GPS，保持窗口不要关闭
+```
+
+如果修改过 `agent/*.ts`，先重新编译再运行：
+
+```bat
+build.bat
+run.bat
+```
+
+停止注入：在 `run.bat` 窗口按 `Ctrl+C`，或直接关闭该窗口。
+
+如需停止模拟器里的 frida-server（路径换成你的 `ADB_DIR`）：
+
+```bat
+C:\leidian\LDPlayer9\adb.exe shell "su -c 'killall frida-server'"
+```
+
+> `inject_frida.bat` 不需要每次运行：它只负责把 `frida-server` 推送到 `/data/local/tmp` 并 `chmod 755`。只有在首次部署、更新 frida-server、或模拟器数据被清空时才需要重新执行。
+
+## 命令说明
 
 ```bat
 build.bat        :: 编译 agent，生成 _agent_sensor.js 和 _agent_gps.js
-inject_frida.bat :: 推送并授权 frida-server（缺失时会自动下载）
-run-frida.bat    :: 在设备上启动 frida-server
-run.bat          :: 运行 host，注入脚本
+inject_frida.bat :: 推送并授权 frida-server（首次部署/更新时执行，缺失时会自动下载）
+run-frida.bat    :: 在设备上启动 frida-server（每次模拟器启动后执行）
+run.bat          :: 运行 host，注入脚本并保持连接
 ```
 
 ## 说明

@@ -1,5 +1,7 @@
 # bedrunner
 
+## 你也想在床上跑校园跑吗？
+
 通过 Frida 向 Android 系统进程注入脚本，伪造传感器数据与 GPS 位置。
 
 > **本项目强绑定雷电模拟器 9（x86_64）**：`__handlers__` 中的 `libc.so`、`libnetutils.so` 处理脚本是针对雷电模拟器自带的 so 编写的，其它模拟器或真机不保证可用。
@@ -86,6 +88,33 @@ C:\leidian\LDPlayer9\adb.exe shell "su -c 'killall frida-server'"
 ```
 
 > `inject_frida.bat` 不需要每次运行：它只负责把 `frida-server` 推送到 `/data/local/tmp` 并 `chmod 755`。只有在首次部署、更新 frida-server、或模拟器数据被清空时才需要重新执行。
+
+## 自定义跑步路线
+
+1. 打开腾讯地图坐标拾取器：<https://lbs.qq.com/getPoint/>
+2. 按跑步顺序依次点击路线上的点，记录每个点的坐标（页面显示格式为「纬度,经度」）。
+3. 编辑 `agent/pathPoint.json`，把坐标按顺序填入 `pathPoint` 数组：
+
+   ```json
+   {
+     "pathPoint": [
+       [30.737553, 120.723948],
+       [30.737624, 120.724003],
+       [30.737680, 120.724054]
+     ]
+   }
+   ```
+
+   - 元素格式为 `[纬度, 经度]`，直接粘贴腾讯地图拾取到的 GCJ-02 坐标即可，注入时会自动转换为 WGS84。
+   - 至少需要 2 个点；路线是闭环，最后一个点会自动连回第一个点。
+   - 默认一圈耗时约 2 分 45 秒（`maxTime`），可在 `agent/GPSDataGenerator.ts` 中调整。
+
+4. 修改后重新编译并注入：
+
+   ```bat
+   build.bat
+   run.bat
+   ```
 
 ## 命令说明
 

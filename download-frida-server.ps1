@@ -70,7 +70,7 @@ try {
     $expectedSha = $null
     try {
         $release = Invoke-RestMethod -Uri "https://api.github.com/repos/frida/frida/releases/tags/$Version" `
-            -Headers @{ 'User-Agent' = 'andriod_hack-setup' } -TimeoutSec 20
+            -Headers @{ 'User-Agent' = 'bedrunner-setup' } -TimeoutSec 20
         $asset = $release.assets | Where-Object { $_.name -eq $assetName } | Select-Object -First 1
         if ($asset -and $asset.digest -match '^sha256:([0-9a-f]{64})$') {
             $expectedSha = $Matches[1]

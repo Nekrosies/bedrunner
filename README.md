@@ -1,4 +1,4 @@
-# andriod_hack
+# bedrunner
 
 通过 Frida 向 Android 系统进程注入脚本，伪造传感器数据与 GPS 位置。
 

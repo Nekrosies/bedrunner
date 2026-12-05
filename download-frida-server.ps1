@@ -10,6 +10,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 if (-not $Destination) { $Destination = Join-Path $root 'frida-server' }
+$destDir = Split-Path -Parent $Destination
+if ($destDir -and -not (Test-Path $destDir)) {
+    New-Item -ItemType Directory -Force -Path $destDir | Out-Null
+}
 
 if (-not $Version) {
     if ($env:FRIDA_VERSION) {
